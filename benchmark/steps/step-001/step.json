@@ -8,16 +8,58 @@
     {
       "order": 1,
       "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    },
+    {
+      "order": 3,
+      "path": "prompts/003.md"
     }
   ],
-  "scenario_types": ["add"],
+  "scenario_types": ["add", "modify"],
   "expected_changes": [
     {
       "id": "change-001",
+      "operation": "add", 
+      "features_before": [],
+      "features_after": [
+        "ApplicationTracker", 
+        "Applications", 
+        "Database", 
+        "CreateApplication"
+      ],
+      "description": "Set up the project structure for the application tracker. Start by creating create application."
+    },
+    {
+      "id": "change-002",
       "operation": "add",
       "features_before": [],
-      "features_after": ["Replace with feature name"],
-      "description": "Replace with the intended feature-level change."
+      "features_after": [
+        "UpdateApplication", 
+        "DeleteApplication",
+        "ListApplications",
+        "GetApplication"
+      ],
+      "description": "Add the list, get, update, and delete application features."
+    },
+    {
+      "id": "change-003",
+      "operation": "modify",
+      "features_before": ["Applications", "Database"],
+      "features_after": [
+        "Applications", 
+        "Database"
+      ],
+      "description": "adjust the application and database features to support the new operations."
+    },
+    {
+      "id": "change-004",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["Validation"],
+      "description": "Adds validation feature to ensure data is correct. Missing validation leads to errors."
     }
   ],
   "ground_truth": "ground-truth"

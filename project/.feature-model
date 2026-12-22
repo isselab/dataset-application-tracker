@@ -1,0 +1,9 @@
+ApplicationTracker
+    Database
+    Applications
+        CreateApplication
+        ListApplications
+        GetApplication
+        UpdateApplication
+        DeleteApplication
+        Validation
