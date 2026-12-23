@@ -10,3 +10,15 @@ router.py
 Applications
 database.py
 Database
+conftest.py
+Database
+test_create_application.py
+CreateApplication
+test_update_application.py
+UpdateApplication
+test_get_application.py
+GetApplication
+test_delete_application.py
+DeleteApplication
+test_list_applications.py
+ListApplications

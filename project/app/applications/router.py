@@ -4,6 +4,9 @@ from sqlalchemy.orm import Session
 from app.applications import service
 from app.applications.models import Application
 from app.applications.schemas import ApplicationCreate, ApplicationRead, ApplicationUpdate
+from app.applications.schemas import ApplicationStateChange # &line[ChangeState]
+from app.applications.schemas import StateChangeRead # &line[StateHistory]
+from app.applications.schemas import StateUndo # &line[UndoStateChange]
 from app.database import get_db
 
 router = APIRouter(prefix="/applications", tags=["applications"])
@@ -51,6 +54,54 @@ def update_application(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
 # &end[UpdateApplication]
+
+
+# &begin[ChangeState]
+@router.put("/{application_id}/state", response_model=ApplicationRead)
+def change_application_state(
+    data: ApplicationStateChange,
+    application: Application = Depends(get_application_or_404),
+    db: Session = Depends(get_db),
+):
+    try:
+        return service.change_state(db, application, data.state, data.note)  # &line[StateHistory]
+    except service.InvalidStateTransitionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": str(exc),
+                "current_state": exc.current.value,
+                "allowed_states": [s.value for s in exc.allowed],
+            },
+        ) from exc
+# &end[ChangeState]
+
+
+# &begin[StateHistory]
+@router.get("/{application_id}/history", response_model=list[StateChangeRead])
+def get_state_history(
+    application: Application = Depends(get_application_or_404),
+    db: Session = Depends(get_db),
+):
+    return service.get_state_history(db, application)
+# &end[StateHistory]
+
+
+# &begin[UndoStateChange]
+@router.post("/{application_id}/state/undo", response_model=ApplicationRead)
+def undo_state_change(
+    data: StateUndo | None = None,
+    application: Application = Depends(get_application_or_404),
+    db: Session = Depends(get_db),
+):
+    try:
+        return service.undo_last_state_change(db, application, data.note if data else None)
+    except service.NothingToUndoError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"message": str(exc), "current_state": application.state.value},
+        ) from exc
+# &end[UndoStateChange]
 
 
 # &begin[DeleteApplication]

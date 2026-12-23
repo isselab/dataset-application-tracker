@@ -7,3 +7,7 @@ ApplicationTracker
         UpdateApplication
         DeleteApplication
         Validation
+        ApplicationState
+            ChangeState
+            StateHistory
+                UndoStateChange

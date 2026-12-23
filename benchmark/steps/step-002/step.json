@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../schema/evolution-step.schema.json",
+  "id": "step-002",
+  "sequence": 2,
+  "before_version": "v001",
+  "after_version": "v002",
+  "prompts": [
+    {
+      "order": 1,
+      "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    },
+    {
+      "order": 3,
+      "path": "prompts/003.md"
+    },
+    {
+      "order": 4,
+      "path": "prompts/004.md"
+    }
+  ],
+  "scenario_types": [
+    "relocate", "add", "modify"
+  ],
+  "expected_changes": [
+    {
+      "id": "change-001",
+      "operation": "relocate",
+      "features_before": ["Applications"],
+      "features_after": [
+        "Applications"
+      ],
+      "description": "Move all application tests into test_applications.py"
+    },
+    {
+      "id": "change-002",
+      "operation": "add",
+      "features_before": [],
+      "features_after": [
+        "ApplicationState", "ChangeState"
+      ],
+      "description": "Applications now have a state. Also add state changing, allow only sensible transitions."
+    },
+    {
+      "id": "change-003",
+      "operation": "add",
+      "features_before": [],
+      "features_after": [
+        "StateHistory"
+      ],
+      "description": "Add state tracking for applications."
+    },
+    {
+      "id": "change-004",
+      "operation": "modify",
+      "features_before": ["ChangeState"],
+      "features_after": ["ChangeState"],
+      "description": "Change request takes additional note."
+    },
+    {
+      "id": "change-005",
+      "operation": "modify",
+      "features_before": ["CreateApplication"],
+      "features_after": ["CreateApplication"],
+      "description": "Creating application writes first state. (None)"
+    },
+    {
+      "id": "change-006",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["UndoStateChange"],
+      "description": "Adds ability to undo state changes. The undo is also visible."
+    },
+    {
+      "id": "change-007",
+      "operation": "modify",
+      "features_before": ["StateHistory"],
+      "features_after": ["StateHistory"],
+      "description": "History now includes undo events."
+    }
+  ],
+  "ground_truth": "ground-truth"
+}

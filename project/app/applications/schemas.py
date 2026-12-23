@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
-from app.applications.models import WorkMode
+from app.applications.models import ApplicationState, WorkMode # &line[ApplicationState]
 
 CURRENCY_PATTERN = r"^[A-Za-z]{3}$"
 
@@ -104,6 +104,13 @@ class ApplicationUpdate(BaseModel):
 # &end[UpdateApplication]
 
 
+# &begin[ChangeState]
+class ApplicationStateChange(BaseModel):
+    state: ApplicationState
+    note: str | None = None # &line[StateHistory]
+# &end[ChangeState]
+
+
 class ApplicationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -119,4 +126,24 @@ class ApplicationRead(BaseModel):
     salary_currency: str | None
     applied_date: date
     notes: str | None
+    state: ApplicationState # &line[ApplicationState]
     created_at: datetime
+
+
+# &begin[StateHistory]
+class StateChangeRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    from_state: ApplicationState | None
+    to_state: ApplicationState
+    changed_at: datetime
+    note: str | None
+    undoes_id: int | None # &line[UndoStateChange]
+# &end[StateHistory]
+
+
+# &begin[UndoStateChange]
+class StateUndo(BaseModel):
+    note: str | None = None
+# &end[UndoStateChange]
