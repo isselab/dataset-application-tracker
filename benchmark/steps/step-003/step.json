@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../schema/evolution-step.schema.json",
+  "id": "step-003",
+  "sequence": 3,
+  "before_version": "v002",
+  "after_version": "v003",
+  "prompts": [
+    {
+      "order": 1,
+      "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    },
+    {
+      "order": 3,
+      "path": "prompts/003.md"
+    }
+  ],
+  "scenario_types": [
+    "add", "modify", "interact"
+  ],
+  "expected_changes": [
+    {
+      "id": "change-001",
+      "operation": "add",
+      "features_before": [],
+      "features_after": [
+        "Interviews", "AddInterview", "ListInterviews", "DeleteInterview", "UpdateInterview"
+      ],
+      "description": "Applications can now have interviews."
+    },
+    {
+      "id": "change-002",
+      "operation": "modify",
+      "features_before": ["DeleteApplication"],
+      "features_after": ["DeleteApplication"],
+      "description": "Deleting application now also deletes interviews."
+    },
+    {
+      "id": "change-003",
+      "operation": "interact",
+      "features_before": ["AddInterview", "ChangeState", "ApplicationState"],
+      "features_after": ["AddInterview", "ChangeState", "ApplicationState"],
+      "description": "Adding an interview moves an applied or screening application to interview. Accepted, rejected and withdrawn applications can't get new interviews."
+    },
+    {
+      "id": "change-004",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["UpcomingInterviews"],
+      "description": "List upcoming interviews, soonest first."
+    }
+  ],
+  "ground_truth": "ground-truth"
+}

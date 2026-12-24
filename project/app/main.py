@@ -4,6 +4,8 @@ from fastapi import FastAPI
 
 from app.applications.router import router as applications_router # &line[Applications]
 from app.database import init_db # &line[Database]
+from app.interviews.router import router as interviews_router # &line[Interviews]
+from app.interviews.router import upcoming_router # &line[UpcomingInterviews]
 
 
 @asynccontextmanager
@@ -15,3 +17,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Job Application Tracker", lifespan=lifespan)
 
 app.include_router(applications_router) # &line[Applications]
+app.include_router(interviews_router) # &line[Interviews]
+app.include_router(upcoming_router) # &line[UpcomingInterviews]

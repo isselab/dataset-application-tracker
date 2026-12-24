@@ -1,12 +1,17 @@
 import enum
 from datetime import date, datetime, timezone
+from typing import TYPE_CHECKING # &line[Interviews]
 
 from sqlalchemy import Date, DateTime, Enum, Integer, String, Text
 from sqlalchemy import ForeignKey # &line[StateHistory]
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.orm import relationship # &line[StateHistory]
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+# &begin[Interviews]
+if TYPE_CHECKING:
+    from app.interviews.models import Interview
+# &end[Interviews]
 
 
 class WorkMode(str, enum.Enum):
@@ -61,6 +66,12 @@ class Application(Base):
         order_by="(StateChange.changed_at, StateChange.id)",
     )
     # &end[StateHistory]
+    # &begin[Interviews]
+    # Like the history, interviews are deleted together with their application.
+    interviews: Mapped[list["Interview"]] = relationship(
+        back_populates="application", cascade="all, delete-orphan"
+    )
+    # &end[Interviews]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

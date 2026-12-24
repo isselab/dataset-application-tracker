@@ -1,0 +1,19 @@
+ApplicationTracker
+    Database
+    Applications
+        CreateApplication
+        UpdateApplication
+        DeleteApplication
+        ListApplications
+        GetApplication
+        Validation
+        ApplicationState
+            ChangeState
+            StateHistory
+                UndoStateChange
+    Interviews
+        AddInterview
+        UpdateInterview
+        DeleteInterview
+        ListInterviews
+        UpcomingInterviews

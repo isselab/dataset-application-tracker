@@ -11,3 +11,11 @@ ApplicationTracker
             ChangeState
             StateHistory
                 UndoStateChange
+    Interviews
+        AddInterview
+            MoveToInterviewState
+            BlockClosedApplications
+        ListInterviews
+        UpcomingInterviews
+        UpdateInterview
+        DeleteInterview

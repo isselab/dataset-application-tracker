@@ -1,4 +1,4 @@
-"""A helper class that generates the steps folder and updates the steps.json file for the benchmark with the standard structure."""
+"""A helper that generates the steps folder and updates the steps.json file for the benchmark with the standard structure."""
 
 import sys
 import json
@@ -22,7 +22,7 @@ def get_steps_folders()-> list[str]:
             steps_folders.append(folder.name)
     return sorted(steps_folders)
 
-def generate_step_folder():
+def generate_step_folder()-> Path:
     """Generate a new step folder with the required content.
     
     :return: The path to the new step folder.
@@ -123,7 +123,7 @@ def write_json() -> None:
         index["steps"].append({"id": folder, "path": step_path})
     save_index(index)
 
-def update_json(new_dir: Path):
+def update_json(new_dir: Path)-> None:
     """Update the steps.json file with the current steps folders.
     
     :param new_dir: The new step folder that was created.
