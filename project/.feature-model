@@ -19,3 +19,14 @@ ApplicationTracker
         UpcomingInterviews
         UpdateInterview
         DeleteInterview
+    Contacts
+        AddContact
+        ListContacts
+        GetContact
+        UpdateContact
+        DeleteContact
+        ContactLinks
+            LinkContact
+            UnlinkContact
+            ListApplicationContacts
+            ListContactApplications

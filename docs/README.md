@@ -14,6 +14,7 @@ Python 3.13.1, pip 26.3.1. Dependencies are pinned in `project/requirements.txt`
 | 001 | 2.1.337 | Opus 5.5 |
 | 002 | 2.1.341 | Opus 5.5 |
 | 003 | 2.1.356 | Opus 5.6 |
+| 004 | 2.1.355 | Opus 5.6 |
 
 ## Run and test
 Run inside `project/`:

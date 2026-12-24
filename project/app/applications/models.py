@@ -1,6 +1,6 @@
 import enum
 from datetime import date, datetime, timezone
-from typing import TYPE_CHECKING # &line[Interviews]
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Date, DateTime, Enum, Integer, String, Text
 from sqlalchemy import ForeignKey # &line[StateHistory]
@@ -8,10 +8,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
-# &begin[Interviews]
 if TYPE_CHECKING:
-    from app.interviews.models import Interview
-# &end[Interviews]
+    from app.contacts.models import Contact # &line[ContactLinks]
+    from app.interviews.models import Interview # &line[Interviews]
 
 
 class WorkMode(str, enum.Enum):
@@ -72,6 +71,12 @@ class Application(Base):
         back_populates="application", cascade="all, delete-orphan"
     )
     # &end[Interviews]
+    # &begin[ContactLinks]
+    # No delete cascade: deleting an application removes its links but keeps the contacts.
+    contacts: Mapped[list["Contact"]] = relationship(
+        secondary="application_contacts", back_populates="applications"
+    )
+    # &end[ContactLinks]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
