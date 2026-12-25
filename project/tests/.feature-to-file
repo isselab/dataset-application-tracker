@@ -8,3 +8,5 @@ test_interviews.py
 Interviews
 test_contacts.py
 Contacts
+test_reminders.py
+Reminders

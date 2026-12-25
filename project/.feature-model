@@ -30,3 +30,11 @@ ApplicationTracker
             UnlinkContact
             ListApplicationContacts
             ListContactApplications
+    Reminders
+        AddReminder
+        ListReminders
+        DueReminders
+            HideClosedApplications
+        UpdateReminder
+            MarkReminderDone
+        DeleteReminder

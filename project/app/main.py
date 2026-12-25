@@ -8,6 +8,8 @@ from app.contacts.router import links_router # &line[ContactLinks]
 from app.database import init_db # &line[Database]
 from app.interviews.router import router as interviews_router # &line[Interviews]
 from app.interviews.router import upcoming_router # &line[UpcomingInterviews]
+from app.reminders.router import router as reminders_router # &line[Reminders]
+from app.reminders.router import due_router # &line[DueReminders]
 
 
 @asynccontextmanager
@@ -23,3 +25,5 @@ app.include_router(interviews_router) # &line[Interviews]
 app.include_router(upcoming_router) # &line[UpcomingInterviews]
 app.include_router(contacts_router) # &line[Contacts]
 app.include_router(links_router) # &line[ContactLinks]
+app.include_router(reminders_router) # &line[Reminders]
+app.include_router(due_router) # &line[DueReminders]

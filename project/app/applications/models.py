@@ -11,6 +11,7 @@ from app.database import Base
 if TYPE_CHECKING:
     from app.contacts.models import Contact # &line[ContactLinks]
     from app.interviews.models import Interview # &line[Interviews]
+    from app.reminders.models import Reminder # &line[Reminders]
 
 
 class WorkMode(str, enum.Enum):
@@ -71,6 +72,12 @@ class Application(Base):
         back_populates="application", cascade="all, delete-orphan"
     )
     # &end[Interviews]
+    # &begin[Reminders]
+    # Reminders are deleted together with their application, too.
+    reminders: Mapped[list["Reminder"]] = relationship(
+        back_populates="application", cascade="all, delete-orphan"
+    )
+    # &end[Reminders]
     # &begin[ContactLinks]
     # No delete cascade: deleting an application removes its links but keeps the contacts.
     contacts: Mapped[list["Contact"]] = relationship(

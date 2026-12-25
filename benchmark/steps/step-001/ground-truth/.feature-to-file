@@ -1,12 +1,12 @@
-__init__.py
+app/applications/__init__.py
 Applications
-models.py
+app/applications/models.py
 Applications
-schemas.py
+app/applications/schemas.py
 Applications
-service.py
+app/applications/service.py
 Applications
-router.py
+app/applications/router.py
 Applications
 database.py
 Database
