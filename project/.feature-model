@@ -3,6 +3,8 @@ ApplicationTracker
     Applications
         CreateApplication
         ListApplications
+            FilterByState
+            SearchApplications
         GetApplication
         UpdateApplication
         DeleteApplication
@@ -11,6 +13,7 @@ ApplicationTracker
             ChangeState
             StateHistory
                 UndoStateChange
+            StateOverview
     Interviews
         AddInterview
             MoveToInterviewState

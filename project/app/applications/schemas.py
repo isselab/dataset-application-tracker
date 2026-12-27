@@ -130,6 +130,13 @@ class ApplicationRead(BaseModel):
     created_at: datetime
 
 
+# &begin[StateOverview]
+class StateCount(BaseModel):
+    state: ApplicationState
+    count: int
+# &end[StateOverview]
+
+
 # &begin[StateHistory]
 class StateChangeRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

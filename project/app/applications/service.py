@@ -1,10 +1,12 @@
 from sqlalchemy import select
+from sqlalchemy import func # &line[StateOverview]
 from sqlalchemy.orm import Session
 
 from app.applications.models import Application
 from app.applications.models import ApplicationState # &line[ChangeState]
 from app.applications.models import StateChange # &line[StateHistory]
 from app.applications.schemas import ApplicationCreate, ApplicationUpdate, salary_range_error
+from app.applications.schemas import StateCount # &line[StateOverview]
 
 
 class InvalidApplicationError(ValueError):
@@ -30,9 +32,26 @@ def create_application(db: Session, data: ApplicationCreate) -> Application:
 
 
 # &begin[ListApplications]
-def list_applications(db: Session) -> list[Application]:
+def list_applications(
+    db: Session,
+    states: list[ApplicationState] | None = None, # &line[FilterByState]
+    search: str | None = None, # &line[SearchApplications]
+) -> list[Application]:
     stmt = select(Application).order_by(Application.applied_date.desc(), Application.id.desc())
-    return list(db.scalars(stmt))
+    # &begin[FilterByState]
+    if states:
+        stmt = stmt.where(Application.state.in_(states))
+    # &end[FilterByState]
+    applications = list(db.scalars(stmt))
+    # &begin[SearchApplications]
+    # Matched in Python because SQLite only ignores case for ASCII letters ("müller" vs "MÜLLER").
+    term = (search or "").strip().casefold()
+    if term:
+        applications = [
+            a for a in applications if term in a.company.casefold() or term in a.position.casefold()
+        ]
+    # &end[SearchApplications]
+    return applications
 # &end[ListApplications]
 
 
@@ -179,6 +198,15 @@ def undo_last_state_change(
     db.refresh(application)
     return application
 # &end[UndoStateChange]
+
+
+# &begin[StateOverview]
+def get_state_overview(db: Session) -> list[StateCount]:
+    """Number of applications per state, in progression order, including states with none."""
+    stmt = select(Application.state, func.count()).group_by(Application.state)
+    counts = {state: count for state, count in db.execute(stmt)}
+    return [StateCount(state=s, count=counts.get(s, 0)) for s in ApplicationState]
+# &end[StateOverview]
 
 
 # &begin[DeleteApplication]

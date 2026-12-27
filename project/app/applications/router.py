@@ -1,11 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import Query # &line[ListApplications]
 from sqlalchemy.orm import Session
 
 from app.applications import service
 from app.applications.models import Application
+from app.applications.models import ApplicationState # &line[FilterByState]
 from app.applications.schemas import ApplicationCreate, ApplicationRead, ApplicationUpdate
 from app.applications.schemas import ApplicationStateChange # &line[ChangeState]
 from app.applications.schemas import StateChangeRead # &line[StateHistory]
+from app.applications.schemas import StateCount # &line[StateOverview]
 from app.applications.schemas import StateUndo # &line[UndoStateChange]
 from app.database import get_db
 
@@ -28,9 +31,35 @@ def create_application(data: ApplicationCreate, db: Session = Depends(get_db)):
 
 # &begin[ListApplications]
 @router.get("", response_model=list[ApplicationRead])
-def list_applications(db: Session = Depends(get_db)):
-    return service.list_applications(db)
+def list_applications(
+    # &begin[FilterByState]
+    state: list[ApplicationState] | None = Query(
+        default=None,
+        description="Only applications in this state; repeat the parameter for several states.",
+    ),
+    # &end[FilterByState]
+    # &begin[SearchApplications]
+    search: str | None = Query(
+        default=None,
+        description="Only applications whose company or position contains this text, ignoring case.",
+    ),
+    # &end[SearchApplications]
+    db: Session = Depends(get_db),
+):
+    return service.list_applications(
+        db,
+        states=state, # &line[FilterByState]
+        search=search, # &line[SearchApplications]
+    )
 # &end[ListApplications]
+
+
+# &begin[StateOverview]
+# Must stay above /{application_id}, which would otherwise match "overview" as an id.
+@router.get("/overview", response_model=list[StateCount])
+def get_state_overview(db: Session = Depends(get_db)):
+    return service.get_state_overview(db)
+# &end[StateOverview]
 
 
 # &begin[GetApplication]

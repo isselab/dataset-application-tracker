@@ -108,6 +108,90 @@ def test_list_returns_all_newest_applied_first(client, make_application):
 
     assert response.status_code == 200
     assert [a["id"] for a in response.json()] == [newer["id"], older["id"]]
+
+
+def list_companies(client, **params):
+    response = client.get("/applications", params=params)
+    assert response.status_code == 200, response.text
+    return [a["company"] for a in response.json()]
+
+
+# &begin[FilterByState]
+@pytest.fixture
+def applications_in_states(client, make_application):
+    """One application each in applied, screening and rejected, named after its state."""
+    make_application(company="Applied Co")
+    for company, state in [("Screening Co", "screening"), ("Rejected Co", "rejected")]:
+        created = make_application(company=company)
+        response = client.put(f"/applications/{created['id']}/state", json={"state": state})
+        assert response.status_code == 200, response.text
+
+
+def test_filter_by_one_state(client, applications_in_states):
+    assert list_companies(client, state="screening") == ["Screening Co"]
+
+
+def test_filter_by_several_states_keeps_order(client, applications_in_states):
+    assert list_companies(client, state=["applied", "rejected"]) == ["Rejected Co", "Applied Co"]
+
+
+def test_filter_by_state_without_matches_is_empty(client, applications_in_states):
+    assert list_companies(client, state="offer") == []
+
+
+def test_filter_rejects_unknown_state(client):
+    assert client.get("/applications", params={"state": "ghosted"}).status_code == 422
+# &end[FilterByState]
+
+
+# &begin[SearchApplications]
+@pytest.mark.parametrize("term", ["glob", "GLOBEX", "  globex  ", "data sci", "SCIENTIST"])
+def test_search_matches_part_of_company_or_position_ignoring_case(client, make_application, term):
+    make_application(company="Acme", position="Backend Engineer")
+    make_application(company="Globex", position="Data Scientist")
+
+    assert list_companies(client, search=term) == ["Globex"]
+
+
+def test_search_finds_company_and_position_matches_together(client, make_application):
+    make_application(company="Data Corp", position="Engineer")
+    make_application(company="Acme", position="Data Analyst")
+    make_application(company="Globex", position="Designer")
+
+    assert list_companies(client, search="data") == ["Acme", "Data Corp"]
+
+
+def test_search_ignores_case_of_non_ascii_letters(client, make_application):
+    make_application(company="MÜLLER GmbH")
+
+    assert list_companies(client, search="müller") == ["MÜLLER GmbH"]
+
+
+def test_search_treats_wildcards_as_plain_text(client, make_application):
+    make_application(company="Acme")
+    make_application(company="100% Remote")
+
+    assert list_companies(client, search="%") == ["100% Remote"]
+    assert list_companies(client, search="_") == []
+
+
+def test_blank_search_returns_all(client, make_application):
+    make_application(company="Acme")
+
+    assert list_companies(client, search="") == ["Acme"]
+    assert list_companies(client, search="  ") == ["Acme"]
+
+
+# &begin[FilterByState]
+def test_state_filter_and_search_must_both_match(client, applications_in_states, make_application):
+    make_application(company="Another Applied")
+
+    assert list_companies(client, state=["applied", "screening"], search="co") == [
+        "Screening Co",
+        "Applied Co",
+    ]
+# &end[FilterByState]
+# &end[SearchApplications]
 # &end[ListApplications]
 
 
@@ -508,3 +592,39 @@ def test_cannot_undo_past_creation(client, make_application):
 def test_undo_missing_application_returns_404(client):
     assert client.post("/applications/999/state/undo").status_code == 404
 # &end[UndoStateChange]
+
+
+# &begin[StateOverview]
+STATES = ["applied", "screening", "interview", "offer", "accepted", "rejected", "withdrawn"]
+
+
+def overview(client):
+    response = client.get("/applications/overview")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_overview_without_applications_lists_every_state_with_zero(client):
+    assert overview(client) == [{"state": s, "count": 0} for s in STATES]
+
+
+def test_overview_counts_applications_per_state(client, make_application):
+    make_application()
+    make_application()
+    move(client, make_application()["id"], "screening", "interview")
+    move(client, make_application()["id"], "rejected")
+
+    expected = {"applied": 2, "interview": 1, "rejected": 1}
+    assert overview(client) == [{"state": s, "count": expected.get(s, 0)} for s in STATES]
+
+
+def test_overview_follows_undo_and_delete(client, make_application):
+    undone = make_application()
+    move(client, undone["id"], "rejected")
+    undo(client, undone["id"])
+    client.delete(f"/applications/{make_application()['id']}")
+
+    assert overview(client) == [
+        {"state": s, "count": 1 if s == "applied" else 0} for s in STATES
+    ]
+# &end[StateOverview]
