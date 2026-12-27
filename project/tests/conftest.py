@@ -49,3 +49,33 @@ def make_application(client):
 
     return _make
 # &end[CreateApplication]
+
+
+# &begin[AddInterview]
+@pytest.fixture
+def make_interview(client):
+    """Add an interview to an application through the API and return its JSON body."""
+
+    def _make(application, **overrides):
+        payload = {"scheduled_at": "2027-01-15T14:30:00", "type": "video", **overrides}
+        response = client.post(f"/applications/{application['id']}/interviews", json=payload)
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return _make
+# &end[AddInterview]
+
+
+# &begin[AddReminder]
+@pytest.fixture
+def make_reminder(client):
+    """Add a reminder to an application through the API and return its JSON body."""
+
+    def _make(application, **overrides):
+        payload = {"text": "Follow up", "due_date": "2027-01-15", **overrides}
+        response = client.post(f"/applications/{application['id']}/reminders", json=payload)
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return _make
+# &end[AddReminder]

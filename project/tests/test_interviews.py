@@ -1,23 +1,8 @@
-from datetime import datetime, timedelta # &line[UpcomingInterviews]
-
 import pytest
 
 
 def interviews_url(application):
     return f"/applications/{application['id']}/interviews"
-
-
-@pytest.fixture
-def make_interview(client):
-    """Add an interview to an application through the API and return its JSON body."""
-
-    def _make(application, **overrides):
-        payload = {"scheduled_at": "2027-01-15T14:30:00", "type": "video", **overrides}
-        response = client.post(interviews_url(application), json=payload)
-        assert response.status_code == 201, response.text
-        return response.json()
-
-    return _make
 
 
 # &begin[AddInterview]
@@ -194,49 +179,6 @@ def test_list_interviews_is_per_application(client, make_application, make_inter
 def test_list_interviews_missing_application_returns_404(client):
     assert client.get("/applications/999/interviews").status_code == 404
 # &end[ListInterviews]
-
-
-# &begin[UpcomingInterviews]
-def from_now(**delta):
-    return (datetime.now() + timedelta(**delta)).isoformat()
-
-
-def test_upcoming_interviews_across_applications_soonest_first(
-    client, make_application, make_interview
-):
-    acme = make_application(company="Acme", position="Backend Engineer")
-    globex = make_application(company="Globex", position="Data Engineer")
-    last = make_interview(acme, scheduled_at=from_now(days=9))
-    middle = make_interview(globex, scheduled_at=from_now(days=5))
-    first = make_interview(acme, scheduled_at=from_now(hours=1))
-
-    response = client.get("/interviews/upcoming")
-
-    assert response.status_code == 200
-    acme_info = {"company": "Acme", "position": "Backend Engineer"}
-    globex_info = {"company": "Globex", "position": "Data Engineer"}
-    assert response.json() == [
-        {**first, **acme_info},
-        {**middle, **globex_info},
-        {**last, **acme_info},
-    ]
-
-
-def test_upcoming_interviews_excludes_past_ones(client, make_application, make_interview):
-    application = make_application()
-    make_interview(application, scheduled_at=from_now(minutes=-5))
-    upcoming = make_interview(application, scheduled_at=from_now(minutes=5))
-
-    assert [i["id"] for i in client.get("/interviews/upcoming").json()] == [upcoming["id"]]
-
-
-def test_upcoming_interviews_is_empty_without_interviews(client, make_application):
-    make_application()
-    response = client.get("/interviews/upcoming")
-
-    assert response.status_code == 200
-    assert response.json() == []
-# &end[UpcomingInterviews]
 
 
 # &begin[UpdateInterview]

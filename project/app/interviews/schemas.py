@@ -1,7 +1,6 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import AliasPath # &line[UpcomingInterviews]
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, NaiveDatetime, field_validator
 
 from app.interviews.models import InterviewType
@@ -66,12 +65,3 @@ class InterviewRead(BaseModel):
     interviewer: str | None
     notes: str | None
     created_at: datetime
-
-
-# &begin[UpcomingInterviews]
-class UpcomingInterviewRead(InterviewRead):
-    """An interview together with the application it belongs to."""
-
-    company: str = Field(validation_alias=AliasPath("application", "company"))
-    position: str = Field(validation_alias=AliasPath("application", "position"))
-# &end[UpcomingInterviews]

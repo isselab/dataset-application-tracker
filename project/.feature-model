@@ -19,7 +19,6 @@ ApplicationTracker
             MoveToInterviewState
             BlockClosedApplications
         ListInterviews
-        UpcomingInterviews
         UpdateInterview
         DeleteInterview
     Contacts
@@ -36,8 +35,9 @@ ApplicationTracker
     Reminders
         AddReminder
         ListReminders
-        DueReminders
-            HideClosedApplications
         UpdateReminder
             MarkReminderDone
         DeleteReminder
+    Agenda
+        LookAhead
+        HideClosedApplications

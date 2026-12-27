@@ -1,5 +1,3 @@
-from datetime import date, timedelta # &line[DueReminders]
-
 import pytest
 
 
@@ -9,19 +7,6 @@ def reminders_url(application):
 
 def reminder_url(reminder):
     return f"/applications/{reminder['application_id']}/reminders/{reminder['id']}"
-
-
-@pytest.fixture
-def make_reminder(client):
-    """Add a reminder to an application through the API and return its JSON body."""
-
-    def _make(application, **overrides):
-        payload = {"text": "Follow up", "due_date": "2027-01-15", **overrides}
-        response = client.post(reminders_url(application), json=payload)
-        assert response.status_code == 201, response.text
-        return response.json()
-
-    return _make
 
 
 # &begin[AddReminder]
@@ -82,88 +67,6 @@ def test_list_reminders_is_per_application(client, make_application, make_remind
 def test_list_reminders_missing_application_returns_404(client):
     assert client.get("/applications/999/reminders").status_code == 404
 # &end[ListReminders]
-
-
-# &begin[DueReminders]
-def days_from_today(days):
-    return (date.today() + timedelta(days=days)).isoformat()
-
-
-def test_due_reminders_across_applications_oldest_first(client, make_application, make_reminder):
-    acme = make_application(company="Acme", position="Backend Engineer")
-    globex = make_application(company="Globex", position="Data Engineer")
-    today = make_reminder(acme, due_date=days_from_today(0))
-    yesterday = make_reminder(globex, due_date=days_from_today(-1))
-    oldest = make_reminder(acme, due_date=days_from_today(-30))
-
-    response = client.get("/reminders/due")
-
-    assert response.status_code == 200
-    acme_info = {"company": "Acme", "position": "Backend Engineer"}
-    globex_info = {"company": "Globex", "position": "Data Engineer"}
-    assert response.json() == [
-        {**oldest, **acme_info},
-        {**yesterday, **globex_info},
-        {**today, **acme_info},
-    ]
-
-
-def test_due_reminders_excludes_future_ones(client, make_application, make_reminder):
-    make_reminder(make_application(), due_date=days_from_today(1))
-
-    assert client.get("/reminders/due").json() == []
-
-
-# &begin[MarkReminderDone]
-def test_due_reminders_excludes_done_ones(client, make_application, make_reminder):
-    application = make_application()
-    done = make_reminder(application, due_date=days_from_today(-1))
-    still_open = make_reminder(application, due_date=days_from_today(-1))
-    client.patch(reminder_url(done), json={"done": True})
-
-    assert [r["id"] for r in client.get("/reminders/due").json()] == [still_open["id"]]
-# &end[MarkReminderDone]
-
-
-# &begin[HideClosedApplications]
-def move(client, application, *states):
-    for state in states:
-        response = client.put(f"/applications/{application['id']}/state", json={"state": state})
-        assert response.status_code == 200, response.text
-
-
-def due_ids(client):
-    return [r["id"] for r in client.get("/reminders/due").json()]
-
-
-@pytest.mark.parametrize(
-    "states", [["offer", "accepted"], ["rejected"], ["withdrawn"]], ids=lambda s: s[-1]
-)
-def test_due_reminders_hides_closed_applications_until_undone(
-    client, make_application, make_reminder, states
-):
-    closed, other = make_application(), make_application()
-    reminder = make_reminder(closed, due_date=days_from_today(-1))
-    other_reminder = make_reminder(other, due_date=days_from_today(0))
-
-    move(client, closed, *states)
-    assert due_ids(client) == [other_reminder["id"]]
-    # The application's own list still shows it.
-    assert client.get(reminders_url(closed)).json() == [reminder]
-
-    assert client.post(f"/applications/{closed['id']}/state/undo").status_code == 200
-    assert due_ids(client) == [reminder["id"], other_reminder["id"]]
-
-
-@pytest.mark.parametrize("state", ["screening", "interview", "offer"])
-def test_due_reminders_keeps_open_applications(client, make_application, make_reminder, state):
-    application = make_application()
-    reminder = make_reminder(application, due_date=days_from_today(0))
-    move(client, application, state)
-
-    assert due_ids(client) == [reminder["id"]]
-# &end[HideClosedApplications]
-# &end[DueReminders]
 
 
 # &begin[UpdateReminder]

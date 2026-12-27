@@ -1,8 +1,5 @@
-from datetime import datetime # &line[UpcomingInterviews]
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sqlalchemy.orm import joinedload # &line[UpcomingInterviews]
 
 from app.applications.models import Application, ApplicationState
 from app.applications.service import ALLOWED_TRANSITIONS
@@ -57,20 +54,6 @@ def list_interviews(db: Session, application: Application) -> list[Interview]:
     )
     return list(db.scalars(stmt))
 # &end[ListInterviews]
-
-
-# &begin[UpcomingInterviews]
-def list_upcoming_interviews(db: Session) -> list[Interview]:
-    """Interviews of all applications that haven't started yet, soonest first."""
-    stmt = (
-        select(Interview)
-        .options(joinedload(Interview.application))
-        # scheduled_at is local wall-clock time, so compare with the local time.
-        .where(Interview.scheduled_at >= datetime.now())
-        .order_by(Interview.scheduled_at, Interview.id)
-    )
-    return list(db.scalars(stmt))
-# &end[UpcomingInterviews]
 
 
 # &begin[UpdateInterview]

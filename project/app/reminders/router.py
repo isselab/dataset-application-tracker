@@ -7,16 +7,11 @@ from app.applications.router import get_application_or_404
 from app.database import get_db
 from app.reminders import service
 from app.reminders.models import Reminder
-from app.reminders.schemas import DueReminderRead # &line[DueReminders]
 from app.reminders.schemas import ReminderCreate # &line[AddReminder]
 from app.reminders.schemas import ReminderRead
 from app.reminders.schemas import ReminderUpdate # &line[UpdateReminder]
 
 router = APIRouter(prefix="/applications/{application_id}/reminders", tags=["reminders"])
-# &begin[DueReminders]
-# Separate router: this list isn't tied to a single application.
-due_router = APIRouter(prefix="/reminders", tags=["reminders"])
-# &end[DueReminders]
 
 
 def get_reminder_or_404(
@@ -49,13 +44,6 @@ def list_reminders(
 ):
     return service.list_reminders(db, application)
 # &end[ListReminders]
-
-
-# &begin[DueReminders]
-@due_router.get("/due", response_model=list[DueReminderRead])
-def list_due_reminders(db: Session = Depends(get_db)):
-    return service.list_due_reminders(db)
-# &end[DueReminders]
 
 
 # &begin[UpdateReminder]

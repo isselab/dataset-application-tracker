@@ -10,3 +10,5 @@ test_contacts.py
 Contacts
 test_reminders.py
 Reminders
+test_agenda.py
+Agenda

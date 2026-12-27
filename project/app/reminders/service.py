@@ -1,11 +1,7 @@
-from datetime import date # &line[DueReminders]
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sqlalchemy.orm import joinedload # &line[DueReminders]
 
 from app.applications.models import Application
-from app.applications.service import ALLOWED_TRANSITIONS # &line[HideClosedApplications]
 from app.reminders.models import Reminder
 from app.reminders.schemas import ReminderCreate # &line[AddReminder]
 from app.reminders.schemas import ReminderUpdate # &line[UpdateReminder]
@@ -39,30 +35,6 @@ def list_reminders(db: Session, application: Application) -> list[Reminder]:
     )
     return list(db.scalars(stmt))
 # &end[ListReminders]
-
-
-# &begin[DueReminders]
-# &begin[HideClosedApplications]
-# Every state that isn't final, i.e. not accepted, rejected or withdrawn.
-OPEN_STATES = [state for state, next_states in ALLOWED_TRANSITIONS.items() if next_states]
-# &end[HideClosedApplications]
-
-
-def list_due_reminders(db: Session) -> list[Reminder]:
-    """Open reminders of all applications that are overdue or due today, oldest first."""
-    stmt = (
-        select(Reminder)
-        .options(joinedload(Reminder.application))
-        .where(Reminder.due_date <= date.today())
-        .where(Reminder.done.is_(False)) # &line[MarkReminderDone]
-        # &begin[HideClosedApplications]
-        # Checks the current state, so undoing the final state brings the reminders back.
-        .where(Reminder.application.has(Application.state.in_(OPEN_STATES)))
-        # &end[HideClosedApplications]
-        .order_by(Reminder.due_date, Reminder.id)
-    )
-    return list(db.scalars(stmt))
-# &end[DueReminders]
 
 
 # &begin[UpdateReminder]

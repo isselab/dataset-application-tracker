@@ -7,13 +7,8 @@ from app.database import get_db
 from app.interviews import service
 from app.interviews.models import Interview
 from app.interviews.schemas import InterviewCreate, InterviewRead, InterviewUpdate
-from app.interviews.schemas import UpcomingInterviewRead # &line[UpcomingInterviews]
 
 router = APIRouter(prefix="/applications/{application_id}/interviews", tags=["interviews"])
-# &begin[UpcomingInterviews]
-# Separate router: this list isn't tied to a single application.
-upcoming_router = APIRouter(prefix="/interviews", tags=["interviews"])
-# &end[UpcomingInterviews]
 
 
 def get_interview_or_404(
@@ -54,13 +49,6 @@ def list_interviews(
 ):
     return service.list_interviews(db, application)
 # &end[ListInterviews]
-
-
-# &begin[UpcomingInterviews]
-@upcoming_router.get("/upcoming", response_model=list[UpcomingInterviewRead])
-def list_upcoming_interviews(db: Session = Depends(get_db)):
-    return service.list_upcoming_interviews(db)
-# &end[UpcomingInterviews]
 
 
 # &begin[UpdateInterview]

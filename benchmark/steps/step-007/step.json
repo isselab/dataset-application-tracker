@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schema/evolution-step.schema.json",
+  "id": "step-007",
+  "sequence": 7,
+  "before_version": "v006",
+  "after_version": "v007",
+  "prompts": [
+    {
+      "order": 1,
+      "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    }
+  ],
+  "scenario_types": [
+    "merge", "modify"
+  ],
+  "expected_changes": [
+    {
+      "id": "change-001",
+      "operation": "merge",
+      "features_before": ["UpcomingInterviews", "DueReminders"],
+      "features_after": [
+        "Agenda"
+      ],
+      "description": "Merge upcoming interviews and due reminders into a single feature Agenda."
+    },
+    {
+      "id": "change-002",
+      "operation": "modify",
+      "features_before": ["Agenda"],
+      "features_after": ["Agenda"],
+      "description": "Also shows upcoming reminders and limits the agenda to a selectable number of days. Hides interviews of closed applications."
+    }
+  ],
+  "ground_truth": "ground-truth"
+}

@@ -1,7 +1,6 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import AliasPath, Field # &line[DueReminders]
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic import field_validator # &line[UpdateReminder]
 
@@ -45,12 +44,3 @@ class ReminderRead(BaseModel):
     due_date: date
     done: bool # &line[MarkReminderDone]
     created_at: datetime
-
-
-# &begin[DueReminders]
-class DueReminderRead(ReminderRead):
-    """A reminder together with the application it belongs to."""
-
-    company: str = Field(validation_alias=AliasPath("application", "company"))
-    position: str = Field(validation_alias=AliasPath("application", "position"))
-# &end[DueReminders]
